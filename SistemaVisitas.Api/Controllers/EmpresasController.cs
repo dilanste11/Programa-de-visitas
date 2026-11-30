@@ -5,7 +5,7 @@ using SistemaVisitas.Api.Models;
 
 namespace SistemaVisitas.Api.Controllers
 {
-    [Authorize(Roles = "Admin")] 
+    [Authorize] 
     [Route("api/[controller]")]
     [ApiController]
     public class EmpresasController : ControllerBase
@@ -19,6 +19,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // GET: api/Empresas
         [HttpGet]
+        [Authorize(Roles = "Admin, Trabajador")]
         public async Task<ActionResult<IEnumerable<Empresa>>> GetEmpresa()
         {
             return await _context.Empresas.ToListAsync();
@@ -26,6 +27,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // GET: api/Empresas/5
         [HttpGet("{id}")]
+        [Authorize(Roles = "Admin, Trabajador")]
         public async Task<ActionResult<Empresa>> GetEmpresa(int id)
         {
             var empresa = await _context.Empresas.FindAsync(id);
@@ -40,6 +42,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // PUT: api/Empresas/5
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> PutEmpresa(int id, Empresa empresa)
         {
             if (id != empresa.Id)
@@ -70,6 +73,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // POST: api/Empresas
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<Empresa>> PostEmpresa(Empresa empresa)
         {
             _context.Empresas.Add(empresa);
@@ -80,6 +84,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // DELETE: api/Empresas/5
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteEmpresa(int id)
         {
             var empresa = await _context.Empresas.FindAsync(id);

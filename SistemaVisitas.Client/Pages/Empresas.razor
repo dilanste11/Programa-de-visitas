@@ -7,107 +7,266 @@
 
 <PageTitle>Gestión de Empresas</PageTitle>
 
-<div class="container-fluid mt-4 fade-in">
-    <h2 class="fw-bold text-primary-dark mb-4"><i class="bi bi-building me-2"></i>Gestión de Clientes (Empresas)</h2>
+<div class="container-fluid mt-4 mb-5 fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold text-primary-dark mb-0">
+                <i class="bi bi-building me-2"></i>Gestión de Clientes (Empresas)
+            </h2>
+            <p class="text-muted small mb-0">Administra las empresas cliente y sus datos de contacto.</p>
+        </div>
+        <button class="btn btn-primary fw-bold shadow-sm px-4" @onclick="AbrirModalNuevo">
+            <i class="bi bi-plus-lg me-2"></i>Nueva Empresa
+        </button>
+    </div>
 
-    <div class="row">
-        <!-- Tabla -->
-        <div class="col-lg-7 mb-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body">
-                    <h5 class="fw-bold text-muted mb-3">Empresas Registradas</h5>
-                    <table class="table table-hover align-middle">
+    @if (mostrarExito)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>Empresa guardada correctamente.
+            <button type="button" class="btn-close" @onclick="() => mostrarExito = false"></button>
+        </div>
+    }
+
+    <!-- TABLA A ANCHO COMPLETO -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4">
+            @if (isLoading)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <div class="mt-2 text-muted small">Cargando empresas...</div>
+                </div>
+            }
+            else if (!empresas.Any())
+            {
+                <div class="alert alert-info border-0 shadow-sm">
+                    <i class="bi bi-info-circle-fill me-2"></i>No hay empresas registradas.
+                </div>
+            }
+            else
+            {
+                <div class="row mb-3">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-white border-end-0 text-muted">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control border-start-0 ps-0"
+                                   placeholder="Buscar..."
+                                   @bind="textoBusqueda"
+                                   @bind:event="oninput" />
+                            @if (!string.IsNullOrWhiteSpace(textoBusqueda))
+                            {
+                                <button class="btn btn-outline-secondary border-start-0" type="button" @onclick='() => textoBusqueda = ""' title="Limpiar">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
-                            <tr><th>ID</th><th>Nombre</th><th>NIT</th><th>Acciones</th></tr>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>NIT</th>
+                                <th>Teléfono</th>
+                                <th>Correo Notificaciones</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
                         </thead>
                         <tbody>
-                            @foreach (var emp in empresas)
+                            @foreach (var emp in EmpresasFiltradas)
                             {
                                 <tr>
                                     <td><span class="badge bg-secondary">#@emp.Id</span></td>
-                                    <td class="fw-bold">@emp.Nombre</td>
-                                    <td>@emp.Nit</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => Eliminar(emp.Id)"><i class="bi bi-trash3"></i></button>
+                                    <td class="fw-bold text-dark">@emp.Nombre</td>
+                                    <td>@(string.IsNullOrEmpty(emp.Nit) ? "-" : emp.Nit)</td>
+                                    <td>@(string.IsNullOrEmpty(emp.Telefono) ? "-" : emp.Telefono)</td>
+                                    <td><small class="text-muted">@emp.CorreoNotificaciones</small></td>
+                                    <td class="text-center text-nowrap">
+                                        <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(emp)" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => Eliminar(emp.Id)" title="Eliminar">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
                                     </td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-
-        <!-- Formulario -->
-        <div class="col-lg-5">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold text-primary-dark mb-4"><i class="bi bi-plus-circle me-2"></i>Registrar Empresa</h5>
-                
-                    @if (mostrarExito) { <div class="alert alert-success">Empresa registrada.</div> }
-                    @if (!string.IsNullOrEmpty(mensajeError)) { <div class="alert alert-danger" style="overflow-wrap: break-word;">@mensajeError</div> }
-
-                    <EditForm Model="nuevaEmpresa" OnValidSubmit="Guardar">
-                        <DataAnnotationsValidator />
-                        
-                        <div class="mb-3">
-                            <label class="form-label text-muted fw-bold">Nombre</label>
-                            <InputText class="form-control" @bind-Value="nuevaEmpresa.Nombre" placeholder="Ej: Tecnoware Solutions" />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-muted fw-bold">NIT / Documento</label>
-                            <InputText class="form-control" @bind-Value="nuevaEmpresa.Nit" />
-                        </div>
-                        <div class="mb-4">
-                            <label class="form-label text-muted fw-bold">Teléfono</label>
-                            <InputText class="form-control" @bind-Value="nuevaEmpresa.Telefono" />
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label text-muted fw-bold">Correo de Notificaciones</label>
-                            <InputText class="form-control" @bind-Value="nuevaEmpresa.CorreoNotificaciones" placeholder="admin@empresa.com" />
-                            <ValidationMessage For="@(() => nuevaEmpresa.CorreoNotificaciones)" class="text-danger small" />
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100 fw-bold">Guardar Empresa</button>
-                    </EditForm>
-                </div>
-            </div>
+            }
         </div>
     </div>
 </div>
 
+<!-- ========================================================== -->
+<!-- MODAL CREAR / EDITAR EMPRESA                               -->
+<!-- ========================================================== -->
+@if (mostrarModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(15, 23, 42, 0.55);" @onclick="CerrarModal">
+        <div class="modal-dialog modal-dialog-centered" @onclick:stopPropagation="true">
+            <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
+                
+                <div class="modal-header bg-white border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center mb-0">
+                        <i class="bi @(empresaForm.Id == 0 ? "bi-plus-circle text-primary" : "bi-pencil-square text-primary") me-2 fs-5"></i>
+                        @(empresaForm.Id == 0 ? "Registrar Empresa" : $"Editando Empresa #{empresaForm.Id}")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModal" aria-label="Cerrar"></button>
+                </div>
+
+                <EditForm Model="empresaForm" OnValidSubmit="Guardar">
+                    <DataAnnotationsValidator />
+
+                    <div class="modal-body p-4 bg-light" style="max-height: 70vh; overflow-y: auto;">
+                        @if (!string.IsNullOrEmpty(mensajeError))
+                        {
+                            <div class="alert alert-danger" style="overflow-wrap: break-word;">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@mensajeError
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-bold small">Nombre *</label>
+                            <InputText class="form-control" @bind-Value="empresaForm.Nombre" placeholder="Ej: Tecnoware Solutions" />
+                            <ValidationMessage For="@(() => empresaForm.Nombre)" class="text-danger small" />
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted fw-bold small">NIT / Documento</label>
+                                <InputText class="form-control" @bind-Value="empresaForm.Nit" placeholder="Ej: 900123456-7" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted fw-bold small">Teléfono</label>
+                                <InputText class="form-control" @bind-Value="empresaForm.Telefono" placeholder="Ej: 3001234567" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-bold small">Dirección</label>
+                            <InputText class="form-control" @bind-Value="empresaForm.Direccion" placeholder="Ej: Cra 43A # 1-50" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label text-muted fw-bold small">Correo de Notificaciones *</label>
+                            <InputText type="email" class="form-control" @bind-Value="empresaForm.CorreoNotificaciones" placeholder="admin@empresa.com" />
+                            <ValidationMessage For="@(() => empresaForm.CorreoNotificaciones)" class="text-danger small" />
+                        </div>
+                    </div>
+
+                    <div class="modal-footer bg-white border-top px-4 py-3">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4" disabled="@isSaving">
+                            @if (isSaving)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span> <span>Guardando...</span>
+                            }
+                            else
+                            {
+                                <span>@(empresaForm.Id == 0 ? "Guardar Empresa" : "Actualizar Empresa")</span>
+                            }
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+
 @code {
+
+    private string textoBusqueda = "";
+
+private IEnumerable<EmpresaDto> EmpresasFiltradas =>
+    string.IsNullOrWhiteSpace(textoBusqueda)
+        ? empresas
+        : empresas.Where(e =>
+            (e.Nombre?.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (e.Nit?.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (e.Telefono?.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (e.CorreoNotificaciones?.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase) ?? false));
     private List<EmpresaDto> empresas = new();
-    private EmpresaDto nuevaEmpresa = new();
+    private EmpresaDto empresaForm = new();
+    private bool mostrarModal = false;
+    private bool isLoading = true;
+    private bool isSaving = false;
     private bool mostrarExito = false;
     private string? mensajeError;
 
     protected override async Task OnInitializedAsync() => await Cargar();
 
-    private async Task Cargar() => empresas = await EmpresasService.GetEmpresasAsync();
+    private async Task Cargar()
+    {
+        isLoading = true;
+        empresas = await EmpresasService.GetEmpresasAsync();
+        isLoading = false;
+    }
+
+    private void AbrirModalNuevo()
+    {
+        empresaForm = new EmpresaDto();
+        mensajeError = null;
+        mostrarExito = false;
+        mostrarModal = true;
+    }
+
+    private void Editar(EmpresaDto emp)
+    {
+        empresaForm = new EmpresaDto
+        {
+            Id = emp.Id,
+            Nombre = emp.Nombre,
+            Nit = emp.Nit,
+            Direccion = emp.Direccion,
+            Telefono = emp.Telefono,
+            CorreoNotificaciones = emp.CorreoNotificaciones
+        };
+        mensajeError = null;
+        mostrarExito = false;
+        mostrarModal = true;
+    }
+
+    private void CerrarModal()
+    {
+        mostrarModal = false;
+        empresaForm = new EmpresaDto();
+        mensajeError = null;
+    }
 
     private async Task Guardar()
     {
+        isSaving = true;
         mensajeError = null;
         mostrarExito = false;
 
-        var response = await EmpresasService.CrearEmpresaAsync(nuevaEmpresa);
+        HttpResponseMessage response = empresaForm.Id == 0
+            ? await EmpresasService.CrearEmpresaAsync(empresaForm)
+            : await EmpresasService.ActualizarEmpresaAsync(empresaForm);
 
         if (response.IsSuccessStatusCode)
         {
             mostrarExito = true;
-            nuevaEmpresa = new();
+            CerrarModal();
             await Cargar();
         }
         else
         {
-            // Extraemos el JSON con el motivo exacto del rechazo
             var error = await response.Content.ReadAsStringAsync();
             mensajeError = $"El servidor rechazó los datos: {error}";
         }
+
+        isSaving = false;
     }
-    
+
     private async Task Eliminar(int id)
     {
         if (await EmpresasService.EliminarEmpresaAsync(id)) await Cargar();

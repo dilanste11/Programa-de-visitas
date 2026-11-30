@@ -6,7 +6,7 @@ using System.Text.Json;
 
 namespace SistemaVisitas.Api.Controllers
 {
-    [Authorize(Roles = "Admin")] // Aislamiento: Solo los administradores pueden crear moldes
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class TiposDispositivosController : ControllerBase
@@ -20,6 +20,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // GET: api/TiposDispositivos
         [HttpGet]
+        [Authorize(Roles = "Admin, Trabajador")]
         public async Task<ActionResult<IEnumerable<TiposDispositivo>>> GetTiposDispositivos()
         {
             return await _context.TiposDispositivos.ToListAsync();
@@ -27,6 +28,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // GET: api/TiposDispositivos/5
         [HttpGet("{id}")]
+        [Authorize(Roles = "Admin, Trabajador")]
         public async Task<ActionResult<TiposDispositivo>> GetTiposDispositivo(int id)
         {
             var TiposDispositivo = await _context.TiposDispositivos.FindAsync(id);
@@ -41,6 +43,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // POST: api/TiposDispositivos
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<TiposDispositivo>> PostTiposDispositivo(TiposDispositivo TiposDispositivo)
         {
             // Validar que el esquema cumpla con ser un JSON Array válido
@@ -57,6 +60,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // PUT: api/TiposDispositivos/5
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> PutTiposDispositivo(int id, TiposDispositivo TiposDispositivo)
         {
             if (id != TiposDispositivo.Id)
@@ -92,6 +96,7 @@ namespace SistemaVisitas.Api.Controllers
 
         // DELETE: api/TiposDispositivos/5
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteTiposDispositivo(int id)
         {
             var TiposDispositivo = await _context.TiposDispositivos.FindAsync(id);

@@ -81,31 +81,54 @@ namespace SistemaVisitas.Api.Controllers
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                // A. Auto-generar un consecutivo elegante (Ej: VIS-20261105-001)
-                var fecha = DateTime.Now;
-                var totalVisitas = await _context.HojasVisita.CountAsync();
-                var consecutivo = $"VIS-{fecha:yyyyMMdd}-{(totalVisitas + 1):D3}";
+                HojasVisitum nuevaVisita;
 
-                // B. Crear la Cabecera (HojasVisitum)
-                var nuevaVisita = new HojasVisitum
+                if (dto.Id > 0)
                 {
-                    Consecutivo = consecutivo,
-                    EmpresaId = dto.EmpresaId,
-                    TrabajadorId = dto.TrabajadorId, // El ID del técnico logueado
-                    PlantillaVisitaId = dto.PlantillaVisitaId,
-                    FechaInicio = dto.FechaInicio,
-                    FechaFin = dto.FechaFin ?? DateTime.Now,
-                    ObservacionesGenerales = dto.ObservacionesGenerales,
-                    NombreQuienRecibe = dto.NombreQuienRecibe,
-                    CargoQuienRecibe = dto.CargoQuienRecibe,
-                    DocumentoQuienRecibe = dto.DocumentoQuienRecibe,
-                    FirmaClienteBase64 = dto.FirmaClienteBase64, // <-- La firma viaja como texto largo
-                    Estado = dto.Estado,
-                    CorreoEnviado = false
-                };
+                    // Actualizamos la visita que ya estaba programada
+                    nuevaVisita = await _context.HojasVisita.FindAsync(dto.Id);
+                    if (nuevaVisita == null) return NotFound("La visita programada no existe.");
 
-                _context.HojasVisita.Add(nuevaVisita);
-                await _context.SaveChangesAsync(); // Se guarda para que la BD nos devuelva el ID de la visita
+                    nuevaVisita.EmpresaId = dto.EmpresaId;
+                    nuevaVisita.TrabajadorId = dto.TrabajadorId;
+                    nuevaVisita.PlantillaVisitaId = dto.PlantillaVisitaId;
+                    nuevaVisita.FechaInicio = dto.FechaInicio;
+                    nuevaVisita.FechaFin = dto.FechaFin ?? DateTime.Now;
+                    nuevaVisita.ObservacionesGenerales = dto.ObservacionesGenerales;
+                    nuevaVisita.NombreQuienRecibe = dto.NombreQuienRecibe;
+                    nuevaVisita.CargoQuienRecibe = dto.CargoQuienRecibe;
+                    nuevaVisita.DocumentoQuienRecibe = dto.DocumentoQuienRecibe;
+                    nuevaVisita.FirmaClienteBase64 = dto.FirmaClienteBase64;
+                    nuevaVisita.Estado = "Finalizada";
+                }
+                else
+                {
+                    // Visita manual nueva
+                    var fecha = DateTime.Now;
+                    var totalVisitas = await _context.HojasVisita.CountAsync();
+                    var consecutivo = $"VIS-{fecha:yyyyMMdd}-{(totalVisitas + 1):D3}";
+
+                    nuevaVisita = new HojasVisitum
+                    {
+                        Consecutivo = consecutivo,
+                        EmpresaId = dto.EmpresaId,
+                        TrabajadorId = dto.TrabajadorId,
+                        PlantillaVisitaId = dto.PlantillaVisitaId,
+                        FechaInicio = dto.FechaInicio,
+                        FechaFin = dto.FechaFin ?? DateTime.Now,
+                        ObservacionesGenerales = dto.ObservacionesGenerales,
+                        NombreQuienRecibe = dto.NombreQuienRecibe,
+                        CargoQuienRecibe = dto.CargoQuienRecibe,
+                        DocumentoQuienRecibe = dto.DocumentoQuienRecibe,
+                        FirmaClienteBase64 = dto.FirmaClienteBase64,
+                        Estado = dto.Estado,
+                        CorreoEnviado = false
+                    };
+
+                    _context.HojasVisita.Add(nuevaVisita);
+                }
+
+                await _context.SaveChangesAsync();
 
                 // C. Guardar los Equipos Revisados (VisitaDispositivo)
                 if (dto.EquiposRevisados.Any())
@@ -269,7 +292,7 @@ namespace SistemaVisitas.Api.Controllers
             if (visita == null) return NotFound("Visita no encontrada.");
 
             // 2. Seguridad: Si es cliente, verificamos que esta visita sea de su empresa
-            if (User.IsInRole("Cliente"))
+            if (User.IsInRole("Empresa"))
             {
                 var empresaIdClaim = User.FindFirst("EmpresaId")?.Value;
                 if (empresaIdClaim == null || visita.EmpresaId.ToString() != empresaIdClaim)

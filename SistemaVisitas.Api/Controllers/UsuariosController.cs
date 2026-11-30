@@ -9,7 +9,7 @@ namespace SistemaVisitas.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize(Roles = "Administrador")] // Descomenta esto si ya inyectas el Claim de Rol en tu JWT
+    [Authorize(Roles = "Admin")] 
     public class UsuariosController : ControllerBase
     {
         private readonly ApplicationDbContext _context;

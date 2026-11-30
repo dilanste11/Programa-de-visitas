@@ -27,6 +27,7 @@ namespace SistemaVisitas.Shared.DTOs
 
         [Range(1, int.MaxValue, ErrorMessage = "Debe asignar el equipo a una empresa")]
         public int EmpresaId { get; set; }
+        public string? EmpresaNombre { get; set; }
 
         public string DetallesTecnicos { get; set; } = "{}";
     }

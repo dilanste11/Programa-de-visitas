@@ -1,7 +1,7 @@
 /* CSS for NavMenu component */
 /* Contenedor Principal */
 .sidebar-modern {
-    background-color: #1e1e1e; /* Fondo oscuro premium */
+    background-color: #1e1e1e; 
     width: 280px;
     height: 100vh;
     display: flex;

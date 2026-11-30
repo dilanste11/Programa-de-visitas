@@ -23,8 +23,8 @@ Cloudinary cloudinary = new Cloudinary(account);
 
 
 // 1. Configuración de Base de Datos
-var connectionString = builder.Configuration.GetConnectionString("ApplicationDbContext")
-    ?? throw new InvalidOperationException("Connection string 'ApplicationDbContext' not found.");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));

@@ -29,6 +29,7 @@ namespace SistemaVisitas.Api.Controllers
         {
             var query = _context.Dispositivos
                 .Include(d => d.TipoDispositivo)
+                .Include(d => d.Empresa)
                 .AsQueryable();
 
             // 2. Seguridad por Roles (Filtra las listas de las Empresas)
@@ -54,6 +55,7 @@ namespace SistemaVisitas.Api.Controllers
                     Nombre = d.Marca + " " + d.Modelo,
                     NumeroSerie = d.NumeroSerie,
                     EmpresaId = d.EmpresaId,
+                    EmpresaNombre = d.Empresa != null ? d.Empresa.Nombre : "Sin empresa",
                     TipoDispositivoId = d.TipoDispositivoId,
                     DetallesTecnicos = d.DetallesTecnicos,
                     // NUEVO: Agregamos el nombre del tipo para que la tabla en el frontend pueda mostrarlo

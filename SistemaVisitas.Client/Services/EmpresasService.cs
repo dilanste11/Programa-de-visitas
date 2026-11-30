@@ -23,6 +23,11 @@ namespace SistemaVisitas.Client.Services
             return await _httpClient.PostAsJsonAsync("api/Empresas", empresa);
         }
 
+        public async Task<HttpResponseMessage> ActualizarEmpresaAsync(EmpresaDto empresa)
+        {
+            return await _httpClient.PutAsJsonAsync($"api/Empresas/{empresa.Id}", empresa);
+        }
+
         public async Task<bool> EliminarEmpresaAsync(int id)
         {
             var response = await _httpClient.DeleteAsync($"api/Empresas/{id}");

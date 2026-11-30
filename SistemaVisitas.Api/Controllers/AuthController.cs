@@ -81,6 +81,8 @@ namespace SistemaVisitas.Api.Controllers
             // Los "Claims" son los datos que viajarán encriptados dentro del token
             var claims = new List<Claim>
             {
+                new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+                new Claim(ClaimTypes.Name, usuario.NombreCompleto),
                 new Claim(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, usuario.Correo),
                 new Claim(ClaimTypes.Role, usuario.Rol!.Nombre),

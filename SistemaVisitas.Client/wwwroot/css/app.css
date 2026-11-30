@@ -1,119 +1,214 @@
+:root {
+    --bg-app: #f8fafc; /* Fondo gris muy suave, menos brillante que el blanco puro */
+    --bg-surface: #ffffff; /* Tarjetas y tablas */
+    --border-subtle: #e2e8f0; /* Bordes finos y limpios */
+    --text-main: #0f172a; /* Texto principal oscuro pero no negro puro */
+    --text-muted: #64748b; /* Textos secundarios */
+    --accent: #2563eb; /* Azul corporativo sobrio */
+    --accent-hover: #1d4ed8;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     margin: 0;
-    background-color: #f8f9fa;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
 }
 
 .page {
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
 }
 
 main {
     flex: 1;
+    background-color: var(--bg-app);
 }
 
-/* Estilos del menú lateral oscuro */
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+.text-primary-dark {
+    color: var(--text-main) !important;
+    letter-spacing: -0.02em;
 }
 
-    .sidebar .top-row {
-        background-color: rgba(0,0,0,0.4);
-        height: 3.5rem;
-        display: flex;
-        align-items: center;
+/* =========================================
+   TARJETAS (CARDS) LIMPIAS
+   ========================================= */
+.card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+.card-header {
+    background-color: var(--bg-surface) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    padding: 1rem 1.25rem;
+}
+
+/* =========================================
+   TABLAS MODERNAS Y DESCANSADAS
+   ========================================= */
+.table {
+    margin-bottom: 0;
+    color: var(--text-main);
+    font-size: 0.9rem;
+}
+
+    .table thead th {
+        background-color: #f8fafc !important;
+        color: var(--text-muted) !important;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0.85rem 1rem !important;
+        border-bottom: 1px solid var(--border-subtle) !important;
+        border-top: none !important;
     }
 
-    .sidebar .navbar-brand {
-        font-size: 1.1rem;
-        color: white;
-        text-decoration: none;
+    .table tbody td {
+        padding: 0.9rem 1rem !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        vertical-align: middle;
     }
 
-    .sidebar .nav-item {
-        padding-bottom: 0.5rem;
+.table-hover tbody tr:hover {
+    background-color: #f8fafc !important;
+}
+
+/* =========================================
+   BADGES EN TONOS PASTEL (SIN NEONES)
+   ========================================= */
+.badge {
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.35em 0.7em;
+    border-radius: 6px;
+}
+
+    .badge.bg-secondary {
+        background-color: #f1f5f9 !important;
+        color: #475569 !important;
+        border: 1px solid #e2e8f0;
     }
 
-    .sidebar .nav-link {
-        color: #d7d7d7;
-        background: none;
-        border: none;
-        border-radius: 4px;
-        height: 3rem;
-        display: flex;
-        align-items: center;
-        line-height: 3rem;
-        text-decoration: none;
-        width: 100%;
-        text-align: left;
+    .badge.bg-info {
+        background-color: #eff6ff !important;
+        color: #1d4ed8 !important;
+        border: 1px solid #bfdbfe;
     }
 
-        .sidebar .nav-link:hover {
-            background-color: rgba(255,255,255,0.1);
-            color: white;
-        }
+    .badge.bg-success {
+        background-color: #ecfdf5 !important;
+        color: #047857 !important;
+        border: 1px solid #a7f3d0;
+    }
 
-        .sidebar .nav-link .bi {
-            font-size: 1.25rem;
-            margin-right: 1rem;
-        }
+    .badge.bg-warning {
+        background-color: #fffbeb !important;
+        color: #b45309 !important;
+        border: 1px solid #fde68a;
+    }
 
-/* Diseño responsivo para pantallas de PC */
-@media (min-width: 641px) {
+    .badge.bg-danger {
+        background-color: #fef2f2 !important;
+        color: #b91c1c !important;
+        border: 1px solid #fecaca;
+    }
+
+/* =========================================
+   BOTONES, INPUTS Y MODALES
+   ========================================= */
+.btn-primary {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    font-weight: 500;
+    border-radius: 8px;
+}
+
+    .btn-primary:hover {
+        background-color: var(--accent-hover) !important;
+        border-color: var(--accent-hover) !important;
+    }
+
+.btn-sm {
+    border-radius: 6px;
+    padding: 0.3rem 0.55rem;
+}
+
+.form-control, .form-select {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    padding: 0.55rem 0.85rem;
+    color: var(--text-main);
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+.modal-content {
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* =========================================
+   LAYOUT RESPONSIVO Y ERROR UI
+   ========================================= */
+@media (min-width: 768px) {
     .page {
         flex-direction: row;
     }
 
     .sidebar {
-        width: 250px;
+        width: 260px;
         height: 100vh;
         position: sticky;
         top: 0;
+        flex-shrink: 0;
     }
 
     main > .content {
-        padding-top: 2rem;
+        padding: 1.5rem 2rem;
     }
 }
 
 #blazor-error-ui {
-    background-color: #f8d7da;
-    color: #842029;
-    bottom: 30px;
+    background-color: #fef2f2;
+    color: #991b1b;
+    bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
     box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-    display: none; /* Se mantiene oculto hasta que ocurre un error */
-    padding: 1rem 1.5rem;
+    display: none;
+    padding: 0.85rem 1.25rem;
     position: fixed;
-    border-radius: 12px;
+    border-radius: 10px;
     z-index: 10000;
-    font-weight: 600;
-    border: 1px solid #f5c2c7;
+    font-weight: 500;
+    border: 1px solid #fecaca;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
 }
 
     #blazor-error-ui .dismiss {
         cursor: pointer;
-        font-size: 1.2rem;
-        color: #842029;
-        opacity: 0.7;
+        color: #991b1b;
         text-decoration: none;
     }
 
-        #blazor-error-ui .dismiss:hover {
-            opacity: 1;
-        }
-
     #blazor-error-ui .reload {
-        background-color: #842029;
+        background-color: #991b1b;
         color: white;
         padding: 4px 10px;
         border-radius: 6px;
         text-decoration: none;
         font-size: 0.85rem;
-        margin-left: 10px;
     }

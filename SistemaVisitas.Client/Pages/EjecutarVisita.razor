@@ -222,7 +222,8 @@
         public bool Seleccionado { get; set; } = false;
         public string Observacion { get; set; } = "";
     }
-
+    [Parameter]
+    public int? AsignacionId { get; set; }
     private List<EquipoSeleccionable> equiposParaRevisar = new();
     private EjecucionVisitaDto visitaActual = new();
     private PlantillaVisitaDto? plantillaCargada;
@@ -361,6 +362,7 @@
                 var empresaIdSeleccionada = visitaActual.EmpresaId;
                 visitaActual = new EjecucionVisitaDto
                 {
+                    Id = AsignacionId ?? 0,
                     PlantillaVisitaId = plantillaCargada.Id,
                     EmpresaId = empresaIdSeleccionada,
                     TrabajadorId = idTrabajadorAutenticado,
